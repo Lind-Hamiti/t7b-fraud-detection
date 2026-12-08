@@ -1,0 +1,11 @@
+group_by,group,rows,frauds,caught,missed,recall,false_alerts
+txn_type,CASH_IN,35469,0,0,0,,0
+txn_type,CASH_OUT,56994,59,54,5,0.9152542372881356,15262
+txn_type,DEBIT,1099,0,0,0,,7
+txn_type,PAYMENT,54322,0,0,0,,2023
+txn_type,TRANSFER,13627,64,64,0,1.0,6618
+amount_bin,<1k,3182,0,0,0,,6
+amount_bin,1k-10k,25901,2,2,0,1.0,205
+amount_bin,10k-100k,60116,20,17,3,0.85,5721
+amount_bin,100k-1M,68613,54,52,2,0.9629629629629629,16482
+amount_bin,>1M,3699,47,47,0,1.0,1496

@@ -1,0 +1,33 @@
+{
+  "rows": 6362620,
+  "default_parallelism": 14,
+  "results": [
+    {
+      "shuffle_partitions": 200,
+      "seconds": [
+        58.232394218444824,
+        54.92463231086731
+      ],
+      "median_seconds": 56.57851326465607,
+      "rows_per_second": 112456.47212816837
+    },
+    {
+      "shuffle_partitions": 56,
+      "seconds": [
+        54.44988179206848,
+        50.53594994544983
+      ],
+      "median_seconds": 52.492915868759155,
+      "rows_per_second": 121209.11735799907
+    },
+    {
+      "shuffle_partitions": 28,
+      "seconds": [
+        47.26144862174988,
+        51.5614960193634
+      ],
+      "median_seconds": 49.41147232055664,
+      "rows_per_second": 128768.07148596058
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "stage": "score_demo",
+  "model_uri": "models:/t7b-fraud-detector-dev@champion",
+  "model_load_seconds": 0.28,
+  "single_txn_latency_ms": {
+    "n": 2000,
+    "p50": 1.3355640003283042,
+    "p95": 3.2588395999937347,
+    "p99": 4.623076449820473,
+    "max": 12.101826000161964
+  },
+  "batch": {
+    "rows": 161511,
+    "seconds": 0.261,
+    "rows_per_second": 617659.1
+  },
+  "decisions_test": {
+    "approve": 161388,
+    "block": 123
+  },
+  "frauds_by_decision_test": {
+    "block": 123
+  },
+  "within_50ms_budget_p95": true
+}

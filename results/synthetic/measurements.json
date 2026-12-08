@@ -1,0 +1,154 @@
+{
+  "pipeline_run": "f5fe01fbf736",
+  "config": "synthetic",
+  "started_at": "2026-12-08T11:40:13+00:00",
+  "stages": {
+    "generate": {
+      "stage": "generate",
+      "output": "/data/raw/synthetic/synthetic.csv",
+      "rows": 300000,
+      "frauds": 600,
+      "wall_seconds": 6.67
+    },
+    "ingest": {
+      "stage": "ingest",
+      "output": "/data/lake/synthetic/transactions",
+      "rows": 300000,
+      "frauds": 600,
+      "fraud_rate": 0.002,
+      "quality": {
+        "rows": 300000,
+        "negative_amount": 0,
+        "null_ids": 0,
+        "unknown_type": 0,
+        "null_label": 0,
+        "distinct_txn_id": 300000,
+        "frauds": 600,
+        "duplicate_txn_id": 0
+      },
+      "seconds": 14.32,
+      "rows_per_second": 20950.1,
+      "wall_seconds": 19.51
+    },
+    "features": {
+      "stage": "features",
+      "output": "/data/lake/synthetic/features",
+      "rows": 300000,
+      "n_features": 36,
+      "shuffle_partitions": 16,
+      "seconds": 7.82,
+      "rows_per_second": 38376.6,
+      "wall_seconds": 9.74
+    },
+    "datasets": {
+      "stage": "datasets",
+      "features_delta_version": 0,
+      "feature_version": "v1",
+      "parts": {
+        "train": {
+          "rows": 96673,
+          "frauds": 200,
+          "fraud_amount": 46560703.35999999,
+          "start": "2026-01-01 00:00:04.651162",
+          "end": "2026-01-10 23:59:55.443038",
+          "labels_unknown_at_training": 0,
+          "fraud_rate": 0.002068829973208652,
+          "days": [
+            0,
+            10
+          ]
+        },
+        "val": {
+          "rows": 19290,
+          "frauds": 32,
+          "fraud_amount": 16707879.540000001,
+          "start": "2026-01-14 00:00:04.008908",
+          "end": "2026-01-15 23:59:55.588235",
+          "labels_unknown_at_training": 19290,
+          "fraud_rate": 0.0016588906168999481,
+          "days": [
+            13,
+            15
+          ]
+        },
+        "test": {
+          "rows": 19444,
+          "frauds": 36,
+          "fraud_amount": 11955760.180000002,
+          "start": "2026-01-16 00:00:04.444444",
+          "end": "2026-01-17 23:59:55.396419",
+          "labels_unknown_at_training": 19444,
+          "fraud_rate": 0.0018514708907632176,
+          "days": [
+            15,
+            17
+          ]
+        },
+        "shifted": {
+          "rows": 135420,
+          "frauds": 266,
+          "fraud_amount": 84503650.08,
+          "start": "2026-01-18 00:00:04.488778",
+          "end": "2026-01-31 23:59:55.566502",
+          "labels_unknown_at_training": 135420,
+          "fraud_rate": 0.0019642593413085217,
+          "days": [
+            17,
+            31
+          ]
+        }
+      },
+      "seconds": 18.89,
+      "wall_seconds": 18.91
+    },
+    "train": {
+      "stage": "train",
+      "experiment": "t7b-fraud-synthetic",
+      "n_runs": 10,
+      "best_by_val_pr_auc": "spark_gbt-none",
+      "wall_seconds": 258.01
+    },
+    "register": {
+      "stage": "register",
+      "model_uri": "models:/t7b-fraud-detector@champion",
+      "version": 1,
+      "model": "lightgbm",
+      "strategy": "undersample",
+      "wall_seconds": 0.38
+    },
+    "score": {
+      "stage": "score_demo",
+      "model_uri": "models:/t7b-fraud-detector@champion",
+      "model_load_seconds": 0.4,
+      "single_txn_latency_ms": {
+        "n": 2000,
+        "p50": 5.012720499962597,
+        "p95": 10.05643910004892,
+        "p99": 13.22385040997574,
+        "max": 28.737301999967713
+      },
+      "batch": {
+        "rows": 19444,
+        "seconds": 0.015,
+        "rows_per_second": 1291169.0
+      },
+      "decisions_test": {
+        "approve": 19408,
+        "block": 36
+      },
+      "frauds_by_decision_test": {
+        "block": 36
+      },
+      "within_50ms_budget_p95": true,
+      "wall_seconds": 11.8
+    }
+  },
+  "spark": {
+    "version": "3.5.3",
+    "master": "local[*]",
+    "default_parallelism": 14,
+    "shuffle_partitions": 16,
+    "driver_memory": "4g"
+  },
+  "total_seconds": 270.19
+}

@@ -1,0 +1,59 @@
+{
+  "features_delta_version": 0,
+  "feature_version": "v1",
+  "parts": {
+    "train": {
+      "rows": 96673,
+      "frauds": 200,
+      "fraud_amount": 46560703.35999999,
+      "start": "2026-01-01 00:00:04.651162",
+      "end": "2026-01-10 23:59:55.443038",
+      "labels_unknown_at_training": 0,
+      "fraud_rate": 0.002068829973208652,
+      "days": [
+        0,
+        10
+      ]
+    },
+    "val": {
+      "rows": 19290,
+      "frauds": 32,
+      "fraud_amount": 16707879.540000001,
+      "start": "2026-01-14 00:00:04.008908",
+      "end": "2026-01-15 23:59:55.588235",
+      "labels_unknown_at_training": 19290,
+      "fraud_rate": 0.0016588906168999481,
+      "days": [
+        13,
+        15
+      ]
+    },
+    "test": {
+      "rows": 19444,
+      "frauds": 36,
+      "fraud_amount": 11955760.180000002,
+      "start": "2026-01-16 00:00:04.444444",
+      "end": "2026-01-17 23:59:55.396419",
+      "labels_unknown_at_training": 19444,
+      "fraud_rate": 0.0018514708907632176,
+      "days": [
+        15,
+        17
+      ]
+    },
+    "shifted": {
+      "rows": 135420,
+      "frauds": 266,
+      "fraud_amount": 84503650.08,
+      "start": "2026-01-18 00:00:04.488778",
+      "end": "2026-01-31 23:59:55.566502",
+      "labels_unknown_at_training": 135420,
+      "fraud_rate": 0.0019642593413085217,
+      "days": [
+        17,
+        31
+      ]
+    }
+  },
+  "seconds": 18.89
+}

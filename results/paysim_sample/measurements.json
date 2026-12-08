@@ -1,0 +1,144 @@
+{
+  "pipeline_run": "354961168413",
+  "config": "paysim_sample",
+  "started_at": "2026-12-08T12:18:42+00:00",
+  "stages": {
+    "ingest": {
+      "stage": "ingest",
+      "output": "/data/lake/paysim_sample/transactions",
+      "rows": 1275779,
+      "frauds": 1697,
+      "fraud_rate": 0.001330167685782569,
+      "quality": {
+        "rows": 1275779,
+        "negative_amount": 0,
+        "null_ids": 0,
+        "unknown_type": 0,
+        "null_label": 0,
+        "distinct_txn_id": 1275779,
+        "frauds": 1697,
+        "duplicate_txn_id": 0
+      },
+      "seconds": 30.64,
+      "rows_per_second": 41639.7,
+      "wall_seconds": 35.03
+    },
+    "features": {
+      "stage": "features",
+      "output": "/data/lake/paysim_sample/features",
+      "rows": 1275779,
+      "n_features": 36,
+      "shuffle_partitions": 28,
+      "seconds": 18.62,
+      "rows_per_second": 68506.7,
+      "wall_seconds": 20.02
+    },
+    "datasets": {
+      "stage": "datasets",
+      "features_delta_version": 1,
+      "feature_version": "v1",
+      "parts": {
+        "train": {
+          "rows": 638361,
+          "frauds": 557,
+          "fraud_amount": 694078146.11,
+          "start": "2026-01-01 00:00:03.680981",
+          "end": "2026-01-10 23:59:57.872340",
+          "labels_unknown_at_training": 0,
+          "fraud_rate": 0.0008725470384312325,
+          "days": [
+            0,
+            10
+          ]
+        },
+        "val": {
+          "rows": 161067,
+          "frauds": 104,
+          "fraud_amount": 124731216.10000001,
+          "start": "2026-01-14 00:00:07.317073",
+          "end": "2026-01-15 23:59:57.527472",
+          "fraud_rate": 0.0006456940279511011,
+          "days": [
+            13,
+            15
+          ]
+        },
+        "test": {
+          "rows": 161511,
+          "frauds": 123,
+          "fraud_amount": 227656217.82000002,
+          "start": "2026-01-16 00:00:06.164383",
+          "end": "2026-01-17 23:59:58.924088",
+          "fraud_rate": 0.0007615580362947416,
+          "days": [
+            15,
+            17
+          ]
+        },
+        "shifted": {
+          "rows": 74896,
+          "frauds": 744,
+          "fraud_amount": 1135830368.4599998,
+          "start": "2026-01-18 00:00:18.181818",
+          "end": "2026-01-31 22:52:30",
+          "fraud_rate": 0.009933774834437087,
+          "days": [
+            17,
+            31
+          ]
+        }
+      },
+      "seconds": 13.37,
+      "wall_seconds": 13.39
+    },
+    "train": {
+      "stage": "train",
+      "experiment": "t7b-fraud-paysim_sample",
+      "n_runs": 13,
+      "best_by_val_pr_auc": "spark_gbt-none",
+      "wall_seconds": 166.13
+    },
+    "register": {
+      "stage": "register",
+      "model_uri": "models:/t7b-fraud-detector-dev@champion",
+      "version": 1,
+      "model": "lightgbm",
+      "strategy": "undersample",
+      "wall_seconds": 0.44
+    },
+    "score": {
+      "stage": "score_demo",
+      "model_uri": "models:/t7b-fraud-detector-dev@champion",
+      "model_load_seconds": 0.28,
+      "single_txn_latency_ms": {
+        "n": 2000,
+        "p50": 1.3355640003283042,
+        "p95": 3.2588395999937347,
+        "p99": 4.623076449820473,
+        "max": 12.101826000161964
+      },
+      "batch": {
+        "rows": 161511,
+        "seconds": 0.261,
+        "rows_per_second": 617659.1
+      },
+      "decisions_test": {
+        "approve": 161388,
+        "block": 123
+      },
+      "frauds_by_decision_test": {
+        "block": 123
+      },
+      "within_50ms_budget_p95": true,
+      "wall_seconds": 3.86
+    }
+  },
+  "spark": {
+    "version": "3.5.3",
+    "master": "local[*]",
+    "default_parallelism": 14,
+    "shuffle_partitions": 28,
+    "driver_memory": "4g"
+  },
+  "total_seconds": 238.87
+}
