@@ -1,0 +1,52 @@
+# T7-B: Detecting Fraud at Scale. One command starts everything:
+#   docker compose up --build
+# -> MLflow tracking server + model registry on http://localhost:5000
+# -> the training pipeline (config chosen with PIPELINE_CONFIG, default: PaySim sample)
+# Spark UI while the pipeline runs: http://localhost:4040
+name: t7b-fraud
+
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.17.2
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --serve-artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: t7b-fraud-spark:0.1
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      GIT_PYTHON_REFRESH: quiet
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-4g}
+    command: ["python", "-m", "fraud.pipeline", "--config", "${PIPELINE_CONFIG:-config/paysim_sample.yaml}"]
+    volumes:
+      - ./data/raw:/data/raw            # downloaded public data sets (not in git)
+      - lake:/data/lake                 # Delta tables + training sets (fast Linux volume)
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./contracts:/app/contracts
+      - ./tests:/app/tests
+      - ./results:/app/results          # measurements, figures, handoff.json (committed)
+    ports:
+      - "4040:4040"
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+volumes:
+  lake:
+  mlflow:
