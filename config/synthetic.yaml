@@ -1,0 +1,18 @@
+# Runs anywhere, no download needed: synthetic stand-in in PaySim format (~300k rows).
+name: synthetic
+dataset: synthetic
+raw_path: /data/raw/synthetic/synthetic.csv
+lake_path: /data/lake/synthetic
+synthetic:
+  rows: 300000
+  days: 31
+  fraud_rate: 0.002
+  seed: 42
+spark:
+  shuffle_partitions: 16
+experiments:
+  spark_gbt: {maxIter: 20, maxDepth: 4, stepSize: 0.1, subsamplingRate: 0.8}
+
+# Dev runs register under their own name, so they never move the champion of the full model
+registry:
+  model_name: t7b-fraud-detector-dev

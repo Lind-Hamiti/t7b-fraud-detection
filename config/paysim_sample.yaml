@@ -1,0 +1,14 @@
+# Default demo run: PaySim, all transactions of 20% of the receivers (~1.3M rows).
+name: paysim_sample
+dataset: paysim
+raw_path: /data/raw/paysim/PS_20174392719_1491204439457_log.csv
+lake_path: /data/lake/paysim_sample
+sample_pct: 20
+spark:
+  shuffle_partitions: 28
+experiments:
+  spark_gbt: {maxIter: 40, maxDepth: 5, stepSize: 0.1, subsamplingRate: 0.8}
+
+# Dev runs register under their own name, so they never move the champion of the full model
+registry:
+  model_name: t7b-fraud-detector-dev

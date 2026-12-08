@@ -1,0 +1,8 @@
+# Full PaySim: 6.36M transactions, 8 213 frauds, 31 days.
+name: paysim
+dataset: paysim
+raw_path: /data/raw/paysim/PS_20174392719_1491204439457_log.csv
+lake_path: /data/lake/paysim
+sample_pct: 100
+spark:
+  shuffle_partitions: 28   # measured: 49.5 s vs 56.6 s at the default 200 (results/paysim/bench_shuffle_partitions.json)
