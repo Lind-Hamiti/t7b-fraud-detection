@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T7-B Progress Report</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm 14mm; }
+  :root { --ink: #1b2430; --muted: #5b6573; --rule: #c9d1db; --accent: #1f4e79; --bg: #ffffff; --amber: #b26b00; }
+  html { background: var(--bg); }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 8.9pt; line-height: 1.32; color: var(--ink); margin: 0; background: var(--bg); }
+  h1 { font-size: 13pt; margin: 0 0 1mm; color: var(--accent); }
+  .meta { color: var(--muted); font-size: 8.2pt; margin-bottom: 2.2mm; border-bottom: 1.4px solid var(--accent); padding-bottom: 1.6mm; }
+  h2 { font-size: 9.8pt; margin: 2.6mm 0 1mm; color: var(--accent); }
+  p { margin: 0 0 1.2mm; }
+  table { border-collapse: collapse; width: 100%; margin: 0.8mm 0 1.4mm; font-size: 8pt; }
+  th, td { border-bottom: 0.6px solid var(--rule); padding: 0.55mm 1.2mm; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .status { display: inline-block; font-weight: 700; color: #fff; background: var(--amber); padding: 0.2mm 2mm; border-radius: 2px; }
+  code { font-family: Consolas, monospace; font-size: 7.9pt; }
+  ul { margin: 0 0 1.2mm 4.5mm; padding: 0; }
+  li { margin: 0 0 0.4mm; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .small { font-size: 7.8pt; color: var(--muted); }
+  .best { font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>T7-B Progress Report: Detecting Fraud at Scale (Imbalanced Classification with Spark MLlib and Gradient Boosting)</h1>
+<div class="meta">Big Data and Cloud Computing · Topic 7 Real-time fraud detection · Group: Arlind Hamiti, Arvin Braho · 9 December 2026 ·
+Repository: <code>https://github.com/Lind-Hamiti/t7b-fraud-detection</code> (evidence paths below are relative to it)</div>
+
+<h2>1. Status: <span class="status">AMBER</span></h2>
+<p>Our part runs end to end on the <b>full PaySim data set (6.36 M transactions, 8 213 frauds)</b> with one command:
+Delta tables for transactions and 36 point-in-time features (T7-A stand-in), a time-based split with a label-delay gap,
+Spark MLlib logistic regression and GBT plus LightGBM under three imbalance strategies (13 runs tracked in MLflow), and
+the best model registered with cost-based thresholds for T7-C (scoring p95 = 3.0 ms). We are <b>Amber</b> only because the
+contracts are not yet agreed with T7-A and T7-C: we wrote both ourselves and use stand-ins, so nothing blocks us, but
+integration is not confirmed.</p>
+
+<h2>2. Planned versus done</h2>
+<table>
+<tr><th>Planned task (option T7-B)</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Environment that starts with one command (Spark 3.5.3, Delta 3.2.1, MLflow 2.17, LightGBM 4.5, pinned)</td><td>Done</td><td><code>docker-compose.yml</code>, <code>docker/Dockerfile</code></td></tr>
+<tr><td>Data contracts with T7-A and T7-C</td><td>Done (v1, not yet approved by them)</td><td><code>contracts/</code></td></tr>
+<tr><td>Agreed data accessible: PaySim + ULB download script; T7-A stand-in tables (Delta, partitioned by day)</td><td>Done</td><td><code>scripts/download_data.ps1</code>, <code>src/fraud/ingest.py</code>, <code>features.py</code></td></tr>
+<tr><td>Point-in-time window features without leakage, unit-tested</td><td>Done</td><td><code>tests/test_features.py</code> (12 tests pass)</td></tr>
+<tr><td>Time-based split (train on past, test on future) with label-delay gap</td><td>Done</td><td><code>src/fraud/dataset.py</code>, <code>results/paysim/split_summary.json</code></td></tr>
+<tr><td>Logistic regression and GBT in Spark MLlib, LightGBM</td><td>Done (default hyperparameters)</td><td><code>src/fraud/train.py</code>, MLflow experiment <code>t7b-fraud-paysim</code></td></tr>
+<tr><td>Class imbalance: class weights, undersampling (+ prior correction)</td><td>Done</td><td><code>results/paysim/model_comparison.csv</code></td></tr>
+<tr><td>Threshold choice by expected cost; PR-AUC, recall at 1 % FPR</td><td>Done</td><td><code>src/fraud/metrics.py</code>, <code>tests/test_metrics.py</code></td></tr>
+<tr><td>Feature importance and error analysis</td><td>First version</td><td><code>results/paysim/feature_importance_best.csv</code>, <code>error_analysis_*.csv</code></td></tr>
+<tr><td>Best model + threshold registered in MLflow and handed to T7-C</td><td>Done (stand-in consumer)</td><td><code>results/paysim/handoff.json</code>, <code>latency.json</code></td></tr>
+<tr><td>Hyperparameter tuning, repeated seeds, second data set</td><td>Not started</td><td>plan, section 6</td></tr>
+</table>
+
+<h2>3. Results and measurements</h2>
+<div class="two">
+<table>
+<tr><th>Pipeline (full PaySim, laptop, Docker, Spark local[14])</th><th class="n">Value</th></tr>
+<tr><td>Raw data</td><td class="n">494 MB CSV, 6 362 620 rows</td></tr>
+<tr><td>Ingest CSV → Delta <code>transactions</code> (day partitions)</td><td class="n">30.2 s · 210 k rows/s</td></tr>
+<tr><td>36 window features → Delta <code>features</code> (2 shuffles)</td><td class="n">78.8 s · 81 k rows/s</td></tr>
+<tr><td>Train (days 0–9) / val (13–14) / test (15–16)</td><td class="n">3.19 M / 0.80 M / 0.80 M</td></tr>
+<tr><td>Frauds in train / val / test (rate)</td><td class="n">2 719 / 496 / 572 (0.06–0.09 %)</td></tr>
+<tr><td>Whole pipeline incl. 13 training runs</td><td class="n">881 s</td></tr>
+<tr><td>Champion scoring, 1 transaction (p50 / p95)</td><td class="n">1.4 ms / 3.0 ms</td></tr>
+<tr><td>Champion scoring, batch</td><td class="n">707 k rows/s</td></tr>
+<tr><td>Data quality: negative amounts, null ids, duplicate ids</td><td class="n">0 / 0 / 0</td></tr>
+<tr><td>Cloud credit used</td><td class="n">0 (all local)</td></tr>
+</table>
+<table>
+<tr><th>Model (test period)</th><th>Imbal.</th><th class="n">val PR-AUC</th><th class="n">test PR-AUC</th><th class="n">rec. @1%FPR</th><th class="n">train s</th></tr>
+<tr><td>Rule: TRANSFER &gt; 200k</td><td>–</td><td class="n">0.001</td><td class="n">0.002</td><td class="n">0.00</td><td class="n">–</td></tr>
+<tr><td>Spark LR</td><td>none</td><td class="n">0.337</td><td class="n">0.458</td><td class="n">0.76</td><td class="n">37</td></tr>
+<tr><td>Spark LR</td><td>weights</td><td class="n">0.574</td><td class="n">0.822</td><td class="n">0.96</td><td class="n">33</td></tr>
+<tr><td>Spark LR</td><td>under</td><td class="n">0.709</td><td class="n">0.733</td><td class="n">0.89</td><td class="n">8</td></tr>
+<tr><td>Spark GBT</td><td>none</td><td class="n">1.000</td><td class="n">0.998</td><td class="n">1.00</td><td class="n">211</td></tr>
+<tr><td>Spark GBT</td><td>weights</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">1.00</td><td class="n">205</td></tr>
+<tr><td>Spark GBT</td><td>under</td><td class="n">1.000</td><td class="n">0.998</td><td class="n">1.00</td><td class="n">31</td></tr>
+<tr><td>LightGBM</td><td>none</td><td class="n">1.000</td><td class="n">0.998</td><td class="n">1.00</td><td class="n">8.6</td></tr>
+<tr><td>LightGBM</td><td>weights</td><td class="n">0.807</td><td class="n">0.609</td><td class="n">1.00</td><td class="n">9.6</td></tr>
+<tr class="best"><td>LightGBM (champion)</td><td>under</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">1.00</td><td class="n">4.9</td></tr>
+<tr><td>LightGBM, no balance feat.</td><td>under</td><td class="n">0.349</td><td class="n">0.416</td><td class="n">0.76</td><td class="n">4.7</td></tr>
+<tr><td>Spark GBT, no balance feat.</td><td>under</td><td class="n">0.350</td><td class="n">0.451</td><td class="n">0.78</td><td class="n">31</td></tr>
+<tr><td>LightGBM, windows only</td><td>under</td><td class="n">0.009</td><td class="n">0.022</td><td class="n">0.35</td><td class="n">3.1</td></tr>
+</table>
+</div>
+<ul>
+<li><b>Champion</b> (LightGBM, legit rows undersampled to 5 %, prior-corrected): on the test days it flags 570 transactions,
+all fraud (572 frauds, recall 99.7 %, precision 100 %), avoiding 99.5 % of the fraud amount compared with approving everything.</li>
+<li><b>Improvements with before/after numbers:</b> undersampling cuts Spark GBT training from 211 s to 31 s (6.9×) at the same test
+PR-AUC (0.998); capping LightGBM threads cut a 100k-row benchmark from 85.8 s to 0.46 s. Feature job with 28 instead of Spark's default 200
+shuffle partitions: median 49.5 s vs 56.6 s (−13 %, 2 repeats each; <code>results/paysim/bench_shuffle_partitions.json</code>).</li>
+<li><b>Honest estimate:</b> without PaySim's balance columns (a simulator artefact) PR-AUC falls to 0.42–0.45 and recall at 1 % FPR
+to 0.76–0.78; window features alone are weak. Extreme class weights saturate LightGBM scores at 1.0 (ties), so PR-AUC drops
+to 0.61 although ROC-AUC is 0.9998.</li>
+</ul>
+
+<h2>4. Integration</h2>
+<ul>
+<li><b>Contracts v1 written by T7-B</b> (<code>contracts/</code>): input <code>t7a_to_t7b_features.md</code> (transaction + 36-feature
+schema, point-in-time rule, label delay, quality rules) and output <code>t7b_to_t7c_model.md</code> (MLflow model
+<code>t7b-fraud-detector@champion</code>, pyfunc input/output, approve/review/block thresholds), plus JSON schemas used by the code.</li>
+<li><b>Stand-ins, per the "no waiting" rule:</b> we build T7-A's Delta tables ourselves from the same public data
+(<code>ingest.py</code>, <code>features.py</code>); switching to T7-A's tables is one path in the config. <code>score_demo.py</code> loads the model
+exactly as T7-C would.</li>
+<li><b>Delivered:</b> registered model + thresholds (<code>results/paysim/handoff.json</code>). <b>Used:</b> nothing from T7-A yet.</li>
+<li><b>Contract changes:</b> none yet (v1). Label delay scaled to 1–3 days because PaySim covers only 31 days.</li>
+<li><b>Needed from the other groups:</b> T7-A: approve or amend the feature contract by <b>16 Dec</b>, sample of its Delta tables by
+<b>18 Dec</b>. T7-C: approve the model contract by <b>16 Dec</b>. If no reply, we keep the stand-ins and document it.</li>
+</ul>
+
+<h2>5. Problems and risks</h2>
+<ul>
+<li><b>No contact with T7-A and T7-C yet</b> (main reason for Amber). Tried: wrote both contracts ourselves and built stand-ins so
+nothing blocks us. Plan: send the contracts to both groups and the lecturer on 9 Dec; keep the stand-ins if there is no reply.</li>
+<li><b>PaySim balance columns almost reveal the label</b> (simulator artefact: fraud empties the payer balance and the receiver
+balance is often not updated), so tree models reach PR-AUC ≈ 1. Plan: report ablations without balance features as the
+realistic estimate, and add the ULB data set, which has no such artefact.</li>
+<li><b>Distribution shift inside PaySim:</b> after day 16 legitimate volume drops ~95 % while fraud stays constant, so
+days 17–30 are kept as a separate "shifted" period (useful later for T7-C's drift monitoring).</li>
+<li><b>Performance issue found and fixed:</b> LightGBM with all 14 hardware threads on the laptop (Docker/WSL2) was ~180× slower
+than with 8 threads (85.8 s vs 0.46 s for 50 rounds on 100k rows); threads are now capped.</li>
+<li><b>Cost model too simple:</b> with a review cost of 10 and a mean fraud amount of 1.3–1.7 M, the cost-optimal threshold of the
+weaker models alerts up to 37 % of transactions. Plan: add an analyst-capacity limit (e.g. ≤ 0.5 % alerts per day) and a
+sensitivity analysis of the review cost.</li>
+<li><b>Small validation sets</b> (~500 frauds) make PR-AUC noisy. Plan: 3 seeds and bootstrap confidence intervals.</li>
+</ul>
+
+<h2>6. Plan until 12 January</h2>
+<table>
+<tr><th>Task</th><th>Owner</th><th>By</th></tr>
+<tr><td>Hyperparameter tuning (Spark CrossValidator for GBT, LightGBM search) on validation; 3 seeds, mean ± std</td><td>Arvin</td><td>22 Dec</td></tr>
+<tr><td>Improve the realistic (no-balance) model: more behavioural features (velocity, receiver fan-in), analyst-capacity threshold, error analysis of missed fraud</td><td>Arlind</td><td>22 Dec</td></tr>
+<tr><td>Second data set (ULB credit card) through the same training and threshold code; compare imbalance strategies</td><td>Arvin</td><td>8 Jan</td></tr>
+<tr><td>Integration: switch to T7-A tables if delivered; v2 contract with T7-C feedback table; retraining with analyst labels</td><td>Arlind</td><td>8 Jan</td></tr>
+<tr><td>Scale and cost measurements (shuffle partitions, caching, executors), before/after table</td><td>Arvin</td><td>8 Jan</td></tr>
+<tr><td>Technical report (5–7 pages), README, defence slides</td><td>both</td><td>12 Jan</td></tr>
+</table>
+
+<h2>7. Individual contribution</h2>
+<table>
+<tr><th>Student</th><th>Main tasks</th><th class="n">Hours</th><th class="n">Commits</th></tr>
+<tr><td>Arlind Hamiti</td><td>FILL IN: e.g. contracts, ingest and feature pipeline (T7-A stand-in), tests</td><td class="n">FILL</td><td class="n">FILL</td></tr>
+<tr><td>Arvin Braho</td><td>FILL IN: e.g. training experiments, metrics and thresholds, MLflow registry, latency check</td><td class="n">FILL</td><td class="n">FILL</td></tr>
+</table>
+
+<h2>8. AI tool use</h2>
+<p>Claude Code (Anthropic) was used to help write the pipeline code, Docker configuration, data contracts and a first draft of this
+report. Both students reviewed and ran the code; all numbers come from running the repository (<code>results/</code>, MLflow).</p>
+</body>
+</html>
