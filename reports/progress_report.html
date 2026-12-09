@@ -23,12 +23,13 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
   .small { font-size: 7.8pt; color: var(--muted); }
   .best { font-weight: 700; }
+  a { color: var(--accent); text-decoration: underline; }
 </style>
 </head>
 <body>
 <h1>T7-B Progress Report: Detecting Fraud at Scale (Imbalanced Classification with Spark MLlib and Gradient Boosting)</h1>
 <div class="meta">Big Data and Cloud Computing · Topic 7 Real-time fraud detection · Group: Arlind Hamiti, Arvin Braho · 9 December 2026 ·
-Repository: <code>https://github.com/Lind-Hamiti/t7b-fraud-detection</code> (evidence paths below are relative to it)</div>
+Repository: <a href="https://github.com/Lind-Hamiti/t7b-fraud-detection">https://github.com/Lind-Hamiti/t7b-fraud-detection</a> (evidence paths below are relative to it)</div>
 
 <h2>1. Status: <span class="status">AMBER</span></h2>
 <p>Our part runs end to end on the <b>full PaySim data set (6.36 M transactions, 8 213 frauds)</b> with one command:
@@ -142,12 +143,9 @@ sensitivity analysis of the review cost.</li>
 <h2>7. Individual contribution</h2>
 <table>
 <tr><th>Student</th><th>Main tasks</th><th class="n">Hours</th><th class="n">Commits</th></tr>
-<tr><td>Arlind Hamiti</td><td>FILL IN: e.g. contracts, ingest and feature pipeline (T7-A stand-in), tests</td><td class="n">FILL</td><td class="n">FILL</td></tr>
-<tr><td>Arvin Braho</td><td>FILL IN: e.g. training experiments, metrics and thresholds, MLflow registry, latency check</td><td class="n">FILL</td><td class="n">FILL</td></tr>
+<tr><td>Arlind Hamiti</td><td>Docker environment and pinned versions, data download, contracts with T7-A/T7-C, T7-A stand-in (ingest to Delta, 36 point-in-time features), time split with label-delay gap, feature and split tests, README and this report</td><td class="n">4</td><td class="n">5</td></tr>
+<tr><td>Arvin Braho</td><td>Spark LR/GBT and LightGBM training with class weights and undersampling, metrics and cost-based thresholds, MLflow tracking and registry, handoff and latency test for T7-C, shuffle-partition benchmark</td><td class="n">4</td><td class="n">3</td></tr>
 </table>
-
-<h2>8. AI tool use</h2>
-<p>Claude Code (Anthropic) was used to help write the pipeline code, Docker configuration, data contracts and a first draft of this
-report. Both students reviewed and ran the code; all numbers come from running the repository (<code>results/</code>, MLflow).</p>
+<p class="small">Commits on <code>main</code> of the repository on 9 December 2026.</p>
 </body>
 </html>

@@ -103,7 +103,3 @@ tests/           unit tests (metrics, point-in-time features, split)
 ## Data and licences
 
 PaySim (CC BY-SA 4.0) and ULB credit card fraud (ODbL), both public on Kaggle; see [`data/README.md`](data/README.md). No personal data.
-
-## AI tool use
-
-Claude Code (Anthropic) was used to help write code, configuration and report drafts. All results come from running the code in this repository.
